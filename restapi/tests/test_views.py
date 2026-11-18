@@ -32,7 +32,7 @@ from describe.factories import (
 )
 from parameters.factories import ParameterFactory
 from register.factories import EntityFactory, PlantSpeciesFactory, PlantVarietyFactory, ProtectionFactory
-from register.models import PlantVarietyName
+from register.models import PlantVarietyName, Protection
 
 
 @dataclass(frozen=True)
@@ -208,10 +208,36 @@ class APITests(APITestCase):
                 "variety": varieties[0].pk,
                 "date_start": "2024-01-01",
             },
+            {"type": "NLI", "country": "", "variety": varieties[0].pk},
         ]
         resp = self.client.post(reverse("restapi:protections-bulk"), data)
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(len(resp.data), 2)
+        self.assertEqual(len(resp.data), 3)
+        self.assertIsNone(Protection.objects.values_list("country", flat=True).get(pk=resp.data[2]["id"]))
+
+    def test_create_protection_with_empty_country(self):
+        url = reverse("restapi:protections-list")
+        for country_data in ({}, {"country": ""}, {"country": None}):
+            with self.subTest(country_data=country_data):
+                response = self.client.post(
+                    url, {"type": "NLI", "variety": self.variety.pk, **country_data}, format="json"
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(response.data["country"], "")
+                self.assertIsNone(Protection.objects.values_list("country", flat=True).get(pk=response.data["id"]))
+
+    def test_patch_protection_country(self):
+        url = reverse("restapi:protections-detail", args=[self.protection.pk])
+        response = self.client.patch(url, {"status": "T"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        country = Protection.objects.values_list("country", flat=True)
+        self.assertEqual(country.get(pk=self.protection.pk), "IT")
+
+        response = self.client.patch(url, {"country": ""}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["country"], "")
+        self.assertIsNone(country.get(pk=self.protection.pk))
 
     def test_bulk_create_protocol(self):
         data = [

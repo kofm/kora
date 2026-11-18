@@ -33,8 +33,6 @@ class PlantVarietyNameForm(forms.ModelForm):
 
 
 class ProtectionForm(forms.ModelForm):
-    country = CountryField(blank=True).formfield(widget=TomSelect)
-
     class Meta:
         model = Protection
 

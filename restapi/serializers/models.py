@@ -133,6 +133,9 @@ class ProtectionSerializer(CountryFieldMixin, BulkModelSerializer):
             "note",
         )
 
+    def validate_country(self, value):
+        return None if value == "" else value
+
 
 class ProtocolSerializer(BulkModelSerializer):
     class Meta(BulkModelSerializer.Meta):

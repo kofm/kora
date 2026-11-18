@@ -1,9 +1,12 @@
 from pathlib import Path
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
 from factory.declarations import Iterator
+from rest_framework import status
 from rest_framework.test import APITestCase
 
+from frontpage.factories import UserFactory
 from register.factories import EntityFactory, PlantSpeciesFactory, PlantVarietyFactory
 from register.models import Protection, ProtectionType
 from register.serializers import ProtectionImportRequestSerializer, ProtectionImportRowSerializer
@@ -15,6 +18,19 @@ class ProtectionSpreadsheetImportTest(APITestCase):
     def setUp(self):
         self.species = PlantSpeciesFactory(id=1)
         self.variety = PlantVarietyFactory(species=self.species)
+
+    def test_import_saves_empty_country_as_null(self):
+        self.client.force_authenticate(UserFactory(is_superuser=True))
+        csv = f"name,species_id,type,country\n{self.variety.name},{self.species.pk},NLI,\n"
+        uploaded_file = SimpleUploadedFile("protections.csv", csv.encode(), content_type="text/csv")
+
+        response = self.client.post(
+            reverse("restapi:protections-spreadsheet-import"), {"file": uploaded_file}, format="multipart"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(response.data, {"imported_rows": 1})
+        self.assertIsNone(Protection.objects.values_list("country", flat=True).get(variety=self.variety))
 
     def test_existing_protection_is_deduplicated_when_type_is_imported_by_code(self):
         nli = ProtectionType.objects.get(code="NLI")

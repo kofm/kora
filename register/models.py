@@ -213,7 +213,7 @@ class ProtectionManager(models.Manager):
 class Protection(ModelIsDeletableMixin, models.Model):
     type = models.ForeignKey(ProtectionType, on_delete=models.PROTECT, related_name="protections")
     status = models.CharField(max_length=1, blank=True, default="", choices=PROTECTION_STATUS_CHOICES)
-    country = CountryField(null=True)
+    country = CountryField(null=True, blank=True)
     variety = models.ForeignKey(PlantVariety, on_delete=models.CASCADE)
     reference = models.CharField(max_length=100, blank=True, default="")
     applicants = models.ManyToManyField(Entity, related_name="applicants", blank=True)

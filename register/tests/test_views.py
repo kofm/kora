@@ -16,7 +16,7 @@ from register.factories import (
     ProtectionTypeFactory,
 )
 from register.filters import TRIGRAM_SEARCH_THRESHOLD, PlantVarietyFilter, filter_name_generic
-from register.models import PlantSpecies, PlantVariety
+from register.models import PlantSpecies, PlantVariety, Protection
 
 
 class RegisterViewsSmokeTest(ViewSmokeTestMixin, TestCase):
@@ -59,6 +59,36 @@ class RegisterViewsSmokeTest(ViewSmokeTestMixin, TestCase):
     def test_protection_type_instance_views(self):
         self.assert_get(["protection_type_update"], [self.protection_type.pk])
         self.assert_post(["protection_type_delete"], [self.protection_type.pk], status_code=302)
+
+
+class ProtectionFormTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = UserFactory(is_staff=True, is_superuser=True)
+        cls.variety = PlantVarietyFactory()
+        cls.protection_type = ProtectionTypeFactory()
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def test_create_with_empty_country(self):
+        response = self.client.post(
+            reverse("register:protection_create", args=[self.variety.pk]),
+            {"type": self.protection_type.pk, "country": ""},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIsNone(Protection.objects.values_list("country", flat=True).get(variety=self.variety))
+
+    def test_clear_existing_country(self):
+        protection = ProtectionFactory(variety=self.variety, type=self.protection_type, country="IT")
+        response = self.client.post(
+            reverse("register:protection_update", args=[protection.pk]),
+            {"type": self.protection_type.pk, "country": ""},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIsNone(Protection.objects.values_list("country", flat=True).get(pk=protection.pk))
 
 
 class PlantSpeciesFormTests(TestCase):
