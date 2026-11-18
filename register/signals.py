@@ -17,6 +17,7 @@ def setup_register_groups_and_permissions(sender, **kwargs):
     for model_name in ("Entity", "PlantSpecies", "PlantVariety", "PlantVarietyName", "Protection"):
         group_assign_model_permissions(app_label, model_name, viewers, ("view",))
         group_assign_model_permissions(app_label, model_name, editors)
+    group_assign_model_permissions(app_label, "ProtectionType", editors, ("view",))
 
 
 @receiver(post_save, sender=PlantVarietyName)
