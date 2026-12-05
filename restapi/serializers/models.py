@@ -7,6 +7,8 @@ from calculator.models import (
     Crop,
     CropLayout,
     FieldBook,
+    Management,
+    ManagementType,
     ParameterObservation,
     ParameterTarget,
     Step,
@@ -575,6 +577,25 @@ class CropLayoutSerializer(BulkModelSerializer):
             "updated_at",
         )
         read_only_fields = ("archived_at",)
+
+
+class ManagementSerializer(serializers.ModelSerializer):
+    type_code = serializers.CharField(source="type.code", read_only=True)
+
+    class Meta:
+        model = Management
+        fields = ("id", "type", "type_code", "date", "layout", "notes")
+
+    def validate_layout(self, layout):
+        if layout.is_archived:
+            raise serializers.ValidationError("Management records cannot be added to an archived layout.")
+        return layout
+
+
+class ManagementTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ManagementType
+        fields = ("id", "code", "name", "description")
 
 
 class CropSerializer(BulkModelSerializer):

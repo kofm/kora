@@ -17,6 +17,8 @@ from calculator.models import (
     Crop,
     CropLayout,
     FieldBook,
+    Management,
+    ManagementType,
     ParameterObservation,
     ParameterTarget,
     TraitObservation,
@@ -55,6 +57,8 @@ from restapi.serializers.models import (
     EntitySerializer,
     ExpressionSerializer,
     FieldBookSerializer,
+    ManagementSerializer,
+    ManagementTypeSerializer,
     ParameterObservationSerializer,
     ParameterSerializer,
     ParameterTargetSerializer,
@@ -84,6 +88,7 @@ from .filters import (
     ExpressionFilter,
     FieldBookFilter,
     GerminabilityFilter,
+    ManagementFilter,
     ParameterFilter,
     ParameterObservationFilter,
     ParameterTargetFilter,
@@ -611,6 +616,32 @@ class CropLayoutViewSet(viewsets.ModelViewSet):
         except ProtectedError:
             return Response({"detail": layout.cant_delete_msg}, status=status.HTTP_409_CONFLICT)
 
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ManagementViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet,
+):
+    permission_classes = [KoraModelPermissions]
+    serializer_class = ManagementSerializer
+    queryset = Management.objects.order_by("date", "pk")
+    filterset_class = ManagementFilter
+
+
+class ManagementTypeViewSet(viewsets.ModelViewSet):
+    permission_classes = [KoraModelPermissions]
+    serializer_class = ManagementTypeSerializer
+    queryset = ManagementType.objects.all()
+
+    def destroy(self, request, *args, **kwargs):
+        management_type = self.get_object()
+        try:
+            self.perform_destroy(management_type)
+        except ProtectedError:
+            return Response({"detail": management_type.cant_delete_msg}, status=status.HTTP_409_CONFLICT)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

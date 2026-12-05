@@ -7,6 +7,7 @@ from calculator.models import (
     Crop,
     CropLayout,
     FieldBook,
+    Management,
     ParameterObservation,
     ParameterTarget,
     TraitObservation,
@@ -210,6 +211,16 @@ class CropLayoutFilter(FilterSet):
     class Meta:
         model = CropLayout
         fields = ("location", "location__in")
+
+
+class ManagementFilter(FilterSet):
+    type__in = NumberInFilter(field_name="type", lookup_expr="in")
+    type_code = CharFilter(field_name="type__code")
+    type_code__in = CharInFilter(field_name="type__code", lookup_expr="in")
+
+    class Meta:
+        model = Management
+        fields = ("layout", "type", "type__in", "type_code", "type_code__in")
 
 
 class FieldBookFilter(FilterSet):
