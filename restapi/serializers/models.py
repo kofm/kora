@@ -80,12 +80,7 @@ class PlantVarietySerializer(BulkModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        variety = super().create(validated_data)
-        PlantVarietyName.objects.create(
-            variety=variety,
-            name=variety.name,
-        )
-        return variety
+        return super().create(validated_data)
 
 
 class EntitySerializer(CountryFieldMixin, BulkModelSerializer):

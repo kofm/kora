@@ -104,8 +104,8 @@ class APITests(APITestCase):
         self.assertEqual(response.data["species"], self.species.pk)
 
         variety_id = response.data["id"]
-        denomination_exists = PlantVarietyName.objects.filter(variety__pk=variety_id, name="Better Tomato").exists()
-        self.assertTrue(denomination_exists)
+        names = PlantVarietyName.objects.filter(variety_id=variety_id).values_list("name", flat=True)
+        self.assertEqual(list(names), [data["name"]])
 
     def test_bulk_create_plant_variety(self):
         names = ["Better Tomato", "Another Better Tomato"]
