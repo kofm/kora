@@ -161,23 +161,21 @@ class ParameterObservationTable(ObservationMutationTable):
 class ParameterObservationListTable(tables.Table):
     value = tables.Column(accessor="get_value_display", orderable=False)
     variety = tables.Column(accessor="crop.variety", attrs={"td": {"class": "fw-bold"}})
+    location = tables.Column(accessor="crop.layout.location", linkify=True)
     layout = tables.Column(accessor="crop.layout", linkify=True)
-    fieldbook = tables.Column(accessor="step.fieldbook", linkify=True)
     parameter = tables.Column()
     recorded_at = tables.Column(verbose_name="Recorded date")
-    created_by = tables.Column(verbose_name="Recorder", orderable=False)
 
     class Meta:
         model = ParameterObservation
         fields = (
             "variety",
+            "location",
             "layout",
-            "fieldbook",
             "parameter",
             "value",
             "notes",
             "recorded_at",
-            "created_by",
         )
         template_name = "frontpage/partials/htmx_table.html"
         empty_text = "There are no matching parameter observations."

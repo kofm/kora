@@ -50,8 +50,7 @@ def trait_observation_list(request):
 @htmx_render_partial("main", template_name="frontpage/list.html")
 def parameter_observation_list(request):
     queryset = ParameterObservation.objects.select_related(
-        "step__fieldbook",
-        "crop__layout",
+        "crop__layout__location",
         "crop__variety__species",
         "parameter",
         "created_by",
