@@ -1,3 +1,15 @@
+## 0.7.4 (2026-12-14)
+
+### Added
+
+- **calculator**: show location in parameter observation list
+- **restapi**: add management and management type endpoints
+
+### Fixed
+
+- **restapi**: fix duplicated denomination resulting from variety creation
+- **register**: grant editors view permission for ProtectionType
+
 ## 0.7.3 (2026-11-09)
 
 ### Added
